@@ -1,0 +1,160 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────
+
+enum Role {
+  PATIENT
+  DOCTOR
+  RECEPTIONIST
+  ADMIN
+}
+
+enum ClinicType {
+  HOSPITAL
+  LOCAL_CLINIC
+}
+
+enum SlotType {
+  STANDARD
+  EMERGENCY_RESERVE
+}
+
+enum SlotStatus {
+  AVAILABLE
+  BOOKED
+  CANCELLED
+  PENDING_TRANSFER
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum WaitlistStatus {
+  WAITING
+  NOTIFIED
+  EXPIRED
+  FULFILLED
+}
+
+// ─────────────────────────────────────────
+// Models
+// ─────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String?   @unique
+  phone         String?   @unique
+  passwordHash  String?
+  role          Role      @default(PATIENT)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  doctorProfile  DoctorProfile?
+  bookings       Booking[]
+  waitlistEntries WaitlistEntry[]
+  preferences    PatientPreference[]
+}
+
+model PatientPreference {
+  id              String   @id @default(cuid())
+  patientId       String
+  type            String   // "PRIMARY" or "SECONDARY"
+  entityType      String   // "DOCTOR", "CLINIC", or "SPECIALTY"
+  entityValue     String   // ID of the doctor/clinic, or the name of the specialty
+  timePreference  String?  // e.g., "Morning (9 AM - 12 PM)"
+  createdAt       DateTime @default(now())
+
+  patient     User     @relation(fields: [patientId], references: [id], onDelete: Cascade)
+}
+
+model Clinic {
+  id        String     @id @default(cuid())
+  name      String
+  type      ClinicType
+  address   String
+  city      String
+  latitude  Float
+  longitude Float
+  phone     String
+  createdAt DateTime   @default(now())
+
+  // Relations
+  doctors   DoctorProfile[]
+}
+
+model DoctorProfile {
+  id                    String  @id @default(cuid())
+  userId                String  @unique
+  clinicId              String
+  specialty             String
+  consultationFee       Float   @default(500)
+  slotDurationMinutes   Int     @default(30)
+  bio                   String?
+  availableDays         String  @default("Mon,Tue,Wed,Thu,Fri")
+  isAvailable           Boolean @default(true)
+
+  // Relations
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clinic           Clinic            @relation(fields: [clinicId], references: [id])
+  appointmentSlots AppointmentSlot[]
+}
+
+model AppointmentSlot {
+  id        String     @id @default(cuid())
+  doctorId  String
+  startTime DateTime
+  endTime   DateTime
+  slotType  SlotType   @default(STANDARD)
+  status    SlotStatus @default(AVAILABLE)
+
+  // Relations
+  doctor  DoctorProfile @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  booking Booking?
+}
+
+model Booking {
+  id                     String        @id @default(cuid())
+  slotId                 String        @unique
+  patientId              String?
+  guestName              String?
+  guestPhone             String?
+  guestEmail             String?
+  status                 BookingStatus @default(CONFIRMED)
+  primaryPreferenceTime  String?
+  secondaryPreferenceTime String?
+  createdAt              DateTime      @default(now())
+
+  // Relations
+  slot    AppointmentSlot @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  patient User?           @relation(fields: [patientId], references: [id], onDelete: SetNull)
+}
+
+model WaitlistEntry {
+  id            String         @id @default(cuid())
+  patientId     String?
+  guestPhone    String?
+  doctorId      String
+  preferredDate DateTime
+  status        WaitlistStatus @default(WAITING)
+  createdAt     DateTime       @default(now())
+
+  // Relations
+  patient User? @relation(fields: [patientId], references: [id], onDelete: SetNull)
+}
