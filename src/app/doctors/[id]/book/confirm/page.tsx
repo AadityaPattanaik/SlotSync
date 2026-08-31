@@ -16,7 +16,7 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
   });
 
   return {
-    title: `Confirm Appointment with ${doctor?.user.name || 'Provider'} | SlotSync`,
+    title: `Confirm Appointment with ${doctor?.user.name || 'Doctor'} | SlotSync`,
   };
 }
 
@@ -63,10 +63,10 @@ export default async function ConfirmBookingPage({
             <AlertCircle className="h-12 w-12 text-red-500 mb-4" />
             <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Invalid Slot</h2>
             <p className="text-slate-600 dark:text-slate-400 mb-6">
-              This slot does not belong to the selected provider.
+              This slot does not belong to the selected doctor.
             </p>
             <Link href={`/doctors/${doctorId}`} className={buttonVariants({ variant: "outline" })}>
-              Return to Provider
+              Return to Doctor
             </Link>
           </CardContent>
         </Card>
@@ -190,7 +190,7 @@ export default async function ConfirmBookingPage({
         <Card className="border-slate-200 dark:border-slate-800 shadow-sm">
           <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800/50 bg-slate-50/50 dark:bg-slate-900/50">
             <CardTitle className="text-lg font-bold text-slate-900 dark:text-white">
-              Provider & Location
+              Doctor & Location
             </CardTitle>
           </CardHeader>
           <CardContent className="p-5 space-y-4">

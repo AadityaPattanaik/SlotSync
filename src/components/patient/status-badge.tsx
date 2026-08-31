@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
-export type AppointmentStatus = "UPCOMING" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "PENDING";
+export type AppointmentStatus = "UPCOMING" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "PENDING" | "ACTION_REQUIRED";
 
 interface StatusBadgeProps {
   status: AppointmentStatus;
@@ -29,6 +29,10 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
     PENDING: {
       label: "Pending",
       className: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300 border-orange-200 dark:border-orange-800/50 hover:bg-orange-100 dark:hover:bg-orange-900/40",
+    },
+    ACTION_REQUIRED: {
+      label: "Action Required",
+      className: "bg-red-600 text-white dark:bg-red-700 border-red-600 shadow-md shadow-red-500/30 animate-pulse hover:bg-red-700 dark:hover:bg-red-800",
     },
   };
 

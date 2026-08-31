@@ -4,6 +4,7 @@ import { ThemeToggle } from "./theme-toggle";
 import { Button, buttonVariants } from "./ui/button";
 import { logoutAction } from "@/server/auth-actions";
 import { MobileNav } from "./mobile-nav";
+import { NotificationBell } from "./patient/notification-bell";
 
 export async function Navbar() {
   const session = await getSession();
@@ -73,6 +74,7 @@ export async function Navbar() {
 
         {/* Right Actions */}
         <div className="flex items-center gap-2 md:gap-4">
+          {session.isLoggedIn && session.role === "PATIENT" && <NotificationBell />}
           <ThemeToggle />
           
           {!session.isLoggedIn ? (

@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   });
 
   if (!doctor) {
-    return { title: "Provider Not Found | SlotSync" };
+    return { title: "Doctor Not Found | SlotSync" };
   }
 
   return {
@@ -89,7 +89,7 @@ export default async function DoctorProfilePage({ params }: { params: Promise<{ 
               <Card className="border-slate-200 dark:border-slate-800 shadow-sm">
                 <CardContent className="p-6">
                   <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {doctor.bio || "No professional biography available for this provider at the moment."}
+                    {doctor.bio || "No professional biography available for this doctor at the moment."}
                   </p>
                 </CardContent>
               </Card>

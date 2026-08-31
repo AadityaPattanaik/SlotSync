@@ -15,7 +15,7 @@ export default function DoctorNotFound() {
           </div>
           
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">
-            Provider Not Found
+            Doctor Not Found
           </h1>
           
           <p className="text-slate-600 dark:text-slate-400 mb-8">

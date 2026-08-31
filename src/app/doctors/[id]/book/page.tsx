@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   });
 
   if (!doctor) {
-    return { title: "Provider Not Found | SlotSync" };
+    return { title: "Doctor Not Found | SlotSync" };
   }
 
   return {
@@ -115,9 +115,9 @@ export default async function BookAppointmentPage({ params }: { params: Promise<
       <div className="container px-4 md:px-8 py-8 max-w-screen-md mx-auto">
         {!doctor.isAvailable ? (
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/30 rounded-xl p-8 text-center">
-            <h2 className="text-xl font-bold text-red-700 dark:text-red-400 mb-2">Provider Currently Unavailable</h2>
-            <p className="text-slate-600 dark:text-slate-300">
-              {doctor.user.name} is currently unavailable for new appointments due to an unexpected schedule change. Please check back later or choose another provider.
+            <h2 className="text-xl font-bold text-red-700 dark:text-red-400 mb-2">Doctor Currently Unavailable</h2>
+            <p className="text-red-600 dark:text-red-300">
+              {doctor.user.name} is currently unavailable for new appointments due to an unexpected schedule change. Please check back later or choose another doctor.
             </p>
           </div>
         ) : (

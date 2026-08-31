@@ -146,18 +146,25 @@ export default async function PatientDashboard() {
               
               {hasUpcomingAppointments ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {upcomingBookings.map((booking) => (
-                    <AppointmentCard
-                      key={booking.id}
-                      id={booking.id}
-                      doctorName={booking.slot.doctor.user.name || "Unknown Doctor"}
-                      specialty={booking.slot.doctor.specialty || "General Practice"}
-                      hospital={booking.slot.doctor.clinic?.name || "Independent Clinic"}
-                      date={format(booking.slot.startTime, "MMM d, yyyy")}
-                      time={format(booking.slot.startTime, "h:mm a")}
-                      status={booking.status}
-                    />
-                  ))}
+                  {upcomingBookings.map((booking) => {
+                    let displayStatus = booking.status as any;
+                    if (booking.slot.status === "PENDING_TRANSFER") {
+                      displayStatus = "ACTION_REQUIRED";
+                    }
+
+                    return (
+                      <AppointmentCard
+                        key={booking.id}
+                        id={booking.id}
+                        doctorName={booking.slot.doctor.user.name || "Unknown Doctor"}
+                        specialty={booking.slot.doctor.specialty || "General Practice"}
+                        hospital={booking.slot.doctor.clinic?.name || "Independent Clinic"}
+                        date={format(booking.slot.startTime, "MMM d, yyyy")}
+                        time={format(booking.slot.startTime, "h:mm a")}
+                        status={displayStatus}
+                      />
+                    );
+                  })}
                 </div>
               ) : (
                 <EmptyState
@@ -237,7 +244,7 @@ export default async function PatientDashboard() {
             {/* Recommended Doctors (Phase 3 Simple Listing) */}
             <section>
               <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4">
-                Available Providers
+                Available Doctors
               </h2>
               <div className="flex flex-col gap-4">
                 {recommendedDoctors.length > 0 ? (
@@ -254,7 +261,7 @@ export default async function PatientDashboard() {
                   ))
                 ) : (
                   <Card className="p-6 text-center border-dashed">
-                    <p className="text-sm text-slate-500">No providers available at the moment.</p>
+                    <p className="text-sm text-slate-500">No doctors available at the moment.</p>
                   </Card>
                 )}
               </div>

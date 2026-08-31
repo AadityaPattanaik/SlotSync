@@ -7,6 +7,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { joinWaitlistAction } from "@/server/waitlist-actions";
 
 type SlotStatus = 'AVAILABLE' | 'BOOKED' | 'CANCELLED' | 'PENDING_TRANSFER';
 
@@ -36,6 +37,8 @@ export function SlotSelectionClient({
     availableDates.length > 0 ? availableDates[0] : null
   );
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
+  const [isWaitlisting, setIsWaitlisting] = useState(false);
+  const [waitlistMessage, setWaitlistMessage] = useState<{type: 'success' | 'error', text: string} | null>(null);
 
   if (availableDates.length === 0) {
     return (
@@ -46,7 +49,7 @@ export function SlotSelectionClient({
           </div>
           <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">No Availability</h3>
           <p className="text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-            This provider currently has no available appointments scheduled. Please check back later or choose another doctor.
+            This doctor currently has no available appointments scheduled. Please check back later or choose another doctor.
           </p>
           <Link href={`/doctors/${doctorId}`} className={cn(buttonVariants({ variant: "outline" }), "mt-6")}>
             Return to Profile
@@ -115,7 +118,36 @@ export function SlotSelectionClient({
 
         {slotsForSelectedDate.length === 0 ? (
           <div className="p-8 text-center bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-slate-800">
-            <p className="text-slate-500 dark:text-slate-400">No slots found for this date.</p>
+            <p className="text-slate-500 dark:text-slate-400 mb-4">No slots found for this date.</p>
+            {selectedDateStr && (
+              <Button
+                variant="outline"
+                onClick={async () => {
+                  try {
+                    setIsWaitlisting(true);
+                    setWaitlistMessage(null);
+                    const res = await joinWaitlistAction(doctorId, selectedDateStr);
+                    if (res?.error) {
+                      setWaitlistMessage({ type: 'error', text: res.error });
+                    } else {
+                      setWaitlistMessage({ type: 'success', text: 'You have been added to the waitlist for this date!' });
+                    }
+                  } catch (e) {
+                    setWaitlistMessage({ type: 'error', text: 'An unexpected error occurred.' });
+                  } finally {
+                    setIsWaitlisting(false);
+                  }
+                }}
+                disabled={isWaitlisting}
+              >
+                {isWaitlisting ? "Joining..." : "Join Waitlist for this Date"}
+              </Button>
+            )}
+            {waitlistMessage && (
+              <p className={cn("mt-4 text-sm font-medium", waitlistMessage.type === 'success' ? "text-teal-600 dark:text-teal-400" : "text-red-600 dark:text-red-400")}>
+                {waitlistMessage.text}
+              </p>
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">

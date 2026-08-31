@@ -7,7 +7,7 @@ import { CancelButton } from "@/components/patient/cancel-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 export default async function AppointmentDetailsPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
@@ -64,7 +64,9 @@ export default async function AppointmentDetailsPage(props: { params: Promise<{ 
   } else if (booking.status === "COMPLETED") {
     status = "COMPLETED";
   } else if (booking.status === "CONFIRMED") {
-    if (booking.slot.startTime < now) {
+    if (booking.slot.status === "PENDING_TRANSFER") {
+      status = "ACTION_REQUIRED";
+    } else if (booking.slot.startTime < now) {
       status = "COMPLETED";
     } else {
       status = "UPCOMING";
@@ -94,6 +96,20 @@ export default async function AppointmentDetailsPage(props: { params: Promise<{ 
       </div>
 
       <div className="container px-4 md:px-8 pt-8 max-w-screen-md mx-auto flex-1">
+        {status === "ACTION_REQUIRED" && (
+          <div className="mb-8 p-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50 rounded-xl">
+            <h2 className="text-xl font-bold text-red-700 dark:text-red-400 mb-2">Emergency Alert: Action Required</h2>
+            <p className="text-slate-700 dark:text-slate-300 mb-4">
+              Your doctor has marked themselves as currently unavailable due to an emergency. This appointment can no longer proceed as scheduled.
+            </p>
+            <div className="flex gap-4">
+              <Link href={`/doctors`} className={buttonVariants({ variant: "destructive" })}>
+                Find Another Doctor
+              </Link>
+            </div>
+          </div>
+        )}
+
         <Card className="border-slate-200/60 dark:border-slate-800/60 shadow-sm bg-white dark:bg-slate-900">
           <CardHeader className="bg-slate-50/50 dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-800/50">
             <CardTitle className="text-lg flex items-center gap-2">
@@ -123,7 +139,7 @@ export default async function AppointmentDetailsPage(props: { params: Promise<{ 
           <CardHeader className="bg-slate-50/50 dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-800/50">
             <CardTitle className="text-lg flex items-center gap-2">
               <Stethoscope className="h-5 w-5 text-teal-600 dark:text-teal-400" />
-              Provider Details
+              Doctor Details
             </CardTitle>
           </CardHeader>
           <CardContent className="p-6">

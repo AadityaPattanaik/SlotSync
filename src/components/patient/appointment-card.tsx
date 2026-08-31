@@ -70,19 +70,21 @@ export function AppointmentCard({
           <div className="flex gap-2 w-full">
             <Link href={`/appointments/${id}`} className="w-full">
               <Button
-                variant={status === "UPCOMING" ? "default" : "ghost"}
+                variant={status === "UPCOMING" ? "default" : status === "ACTION_REQUIRED" ? "destructive" : "ghost"}
                 size="sm"
                 className={cn(
                   "w-full h-8 text-xs font-medium",
                   status === "UPCOMING"
                     ? "bg-teal-600 hover:bg-teal-700 text-white"
+                    : status === "ACTION_REQUIRED"
+                    ? "bg-red-600 hover:bg-red-700 text-white"
                     : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700"
                 )}
               >
-                {status === "UPCOMING" ? "Details" : <>View Details <ChevronRight className="ml-1 h-3 w-3" /></>}
+                {status === "UPCOMING" ? "Details" : status === "ACTION_REQUIRED" ? "Take Action" : <>View Details <ChevronRight className="ml-1 h-3 w-3" /></>}
               </Button>
             </Link>
-            {doctorId && status !== "UPCOMING" && (
+            {doctorId && status !== "UPCOMING" && status !== "ACTION_REQUIRED" && (
               <Link href={`/doctors/${doctorId}/book`} className="w-full">
                 <Button variant="outline" size="sm" className="w-full h-8 text-xs font-medium text-teal-700 dark:text-teal-400 border-teal-200 dark:border-teal-900 hover:bg-teal-50 dark:hover:bg-teal-900/20">
                   Book Again

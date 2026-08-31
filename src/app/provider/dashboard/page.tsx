@@ -1,6 +1,7 @@
 import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import Link from "next/link";
 import { format } from "date-fns";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Clock, User as UserIcon } from "lucide-react";
@@ -74,7 +75,13 @@ export default async function ProviderDashboard() {
 
       {/* Main Content */}
       <div className="container px-4 md:px-8 py-8 max-w-screen-2xl mx-auto flex-1">
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Upcoming Schedule</h2>
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white">Upcoming Schedule</h2>
+          <Link href="/provider/dashboard/schedule" className="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-white px-4 py-2 rounded-md text-sm font-medium transition-colors">
+            Manage Schedule
+          </Link>
+        </div>
+
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {upcomingSlots.map(slot => (

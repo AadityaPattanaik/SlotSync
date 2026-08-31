@@ -122,12 +122,50 @@ export async function cancelAppointmentAction(bookingId: string) {
       });
 
       // 2c. Update slot status to AVAILABLE to free it up
-      // Only do this if the slot isn't in some other state that precludes it
       if (booking.slot) {
         await tx.appointmentSlot.update({
           where: { id: booking.slotId },
           data: { status: "AVAILABLE" },
         });
+
+        // 2d. Check waitlist and notify Patient B (reallocation flow)
+        // Find waitlist entries for this doctor on the same day
+        const slotDate = new Date(booking.slot.startTime);
+        slotDate.setHours(0, 0, 0, 0);
+        
+        const nextDay = new Date(slotDate);
+        nextDay.setDate(nextDay.getDate() + 1);
+
+        const waitlistPatients = await tx.waitlistEntry.findMany({
+          where: {
+            doctorId: booking.slot.doctorId,
+            status: "WAITING",
+            patientId: { not: null }, // must have a registered patient account
+            preferredDate: {
+              gte: slotDate,
+              lt: nextDay
+            }
+          },
+          include: { patient: true }
+        });
+
+        // Create notifications for each patient on the waitlist
+        for (const entry of waitlistPatients) {
+          if (entry.patientId) {
+            await tx.notification.create({
+              data: {
+                userId: entry.patientId,
+                title: "Slot Available!",
+                message: `An earlier slot has opened up with your preferred doctor on ${slotDate.toLocaleDateString()}.`,
+                type: "REALLOCATION",
+                actionUrl: `/doctors/${booking.slot.doctorId}/book/reallocate?slotId=${booking.slotId}`,
+                slotId: booking.slotId
+              }
+            });
+            // Update waitlist entry status so we don't spam them repeatedly
+            await tx.waitlistEntry.update({ where: { id: entry.id }, data: { status: "NOTIFIED" } });
+          }
+        }
       }
     });
 
